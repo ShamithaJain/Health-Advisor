@@ -3,19 +3,23 @@ import { Link, useLocation } from 'react-router-dom';
 
 interface LayoutProps {
   children: ReactNode;
+  isAuthenticated: boolean;
+  onLogout?: () => void;
 }
 
-const Layout = ({ children }: LayoutProps) => {
+const Layout = ({ children, isAuthenticated, onLogout }: LayoutProps) => {
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  const navItems = [
-    { path: '/', label: 'Home', icon: '🏠' },
-    { path: '/disease-prediction', label: 'Disease Prediction', icon: '🔍' },
-    { path: '/bmi-calculator', label: 'BMI Calculator', icon: '📊' },
-    { path: '/report-analysis', label: 'Report Analysis', icon: '📄' },
-    { path: '/reminders', label: 'Reminders', icon: '⏰' },
-  ];
+  const navItems = isAuthenticated
+    ? [
+        { path: '/', label: 'Home', icon: '🏠' },
+        { path: '/disease-prediction', label: 'Disease Prediction', icon: '🔍' },
+        { path: '/bmi-calculator', label: 'BMI Calculator', icon: '📊' },
+        { path: '/report-analysis', label: 'Report Analysis', icon: '📄' },
+        { path: '/reminders', label: 'Reminders', icon: '⏰' },
+      ]
+    : [{ path: '/login', label: 'Login', icon: '👤' }];
 
   return (
     <div className="flex flex-col h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 overflow-hidden">
@@ -45,6 +49,15 @@ const Layout = ({ children }: LayoutProps) => {
                   <span className="lg:hidden">{item.label.split(' ')[0]}</span>
                 </Link>
               ))}
+
+              {isAuthenticated && onLogout && (
+                <button
+                  onClick={onLogout}
+                  className="ml-2 px-3 py-2 rounded-lg text-sm font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-colors"
+                >
+                  Logout
+                </button>
+              )}
             </div>
 
             {/* Mobile menu button */}
@@ -85,6 +98,18 @@ const Layout = ({ children }: LayoutProps) => {
                   {item.label}
                 </Link>
               ))}
+
+              {isAuthenticated && onLogout && (
+                <button
+                  onClick={() => {
+                    onLogout();
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full mt-1 px-4 py-3 rounded-lg text-base font-medium text-red-600 border border-red-200 hover:bg-red-50 transition-colors text-left"
+                >
+                  Logout
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -108,19 +133,21 @@ const Layout = ({ children }: LayoutProps) => {
               </div>
               <div>
                 <h3 className="text-white font-semibold mb-2 text-sm sm:text-base">Quick Links</h3>
-                <ul className="space-y-1 text-xs sm:text-sm">
-                  {navItems.slice(1).map((item) => (
-                    <li key={item.path}>
-                      <Link 
-                        to={item.path} 
-                        className="hover:text-white transition-colors"
-                        onClick={() => setMobileMenuOpen(false)}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+                {isAuthenticated && (
+                  <ul className="space-y-1 text-xs sm:text-sm">
+                    {navItems.slice(1).map((item) => (
+                      <li key={item.path}>
+                        <Link 
+                          to={item.path} 
+                          className="hover:text-white transition-colors"
+                          onClick={() => setMobileMenuOpen(false)}
+                        >
+                          {item.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
               <div>
                 <h3 className="text-white font-semibold mb-2 text-sm sm:text-base">About</h3>
